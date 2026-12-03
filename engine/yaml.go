@@ -27,6 +27,14 @@ func loadYAMLConfigs(rootcfg *config.Root) error {
 			return err
 		}
 		if d.IsDir() {
+			if p != "." {
+				if strings.HasPrefix(d.Name(), ".") {
+					return fs.SkipDir
+				}
+				if _, err := fs.Stat(dirFS, p+"/.tmskip"); err == nil {
+					return fs.SkipDir
+				}
+			}
 			return nil
 		}
 		if !isYAMLConfig(p) {
