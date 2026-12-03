@@ -6,9 +6,11 @@ package engine
 import (
 	"io/fs"
 	"os"
+	gopath "path"
 	"strings"
 
 	hhcl "github.com/terramate-io/hcl/v2"
+	"github.com/terramate-io/terramate"
 	"github.com/terramate-io/terramate/config"
 	"github.com/terramate-io/terramate/errors"
 	"github.com/terramate-io/terramate/hcl"
@@ -27,6 +29,14 @@ func loadYAMLConfigs(rootcfg *config.Root) error {
 			return err
 		}
 		if d.IsDir() {
+			if p != "." {
+				if strings.HasPrefix(d.Name(), ".") {
+					return fs.SkipDir
+				}
+				if _, statErr := fs.Stat(dirFS, gopath.Join(p, terramate.SkipFilename)); statErr == nil {
+					return fs.SkipDir
+				}
+			}
 			return nil
 		}
 		if !isYAMLConfig(p) {
